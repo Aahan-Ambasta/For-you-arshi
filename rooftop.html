@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Arshi’s Midnight Café — Rooftop</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(ellipse at center, #1a1030 0%, #0b0614 100%);
+      font-family: Inter, system-ui, sans-serif;
+      color: #fff;
+    }
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,.3);
+      backdrop-filter: blur(6px);
+      z-index: 10;
+    }
+    a {
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255,255,255,.08);
+      padding: .5rem .8rem;
+      border-radius: 10px;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .moon {
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #d6c6ff 70%, #8a6cff 100%);
+      box-shadow: 0 0 40px rgba(200,180,255,.6);
+      z-index: 2;
+    }
+    .lantern {
+      position: absolute;
+      width: 40px;
+      height: 60px;
+      background: linear-gradient(#ffefc2,#ffb347);
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.4);
+      cursor: pointer;
+      z-index: 3;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>🌌 Rooftop</div>
+    <a href="cafe.html">Back to Café</a>
+  </header>
+  <canvas id="sky"></canvas>
+  <div class="moon" id="moon"></div>
+
+  <script>
+    // Starfield
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let W, H, stars = [];
+
+    function resize() {
+      W = canvas.width = innerWidth;
+      H = canvas.height = innerHeight;
+    }
+
+    function makeStars() {
+      stars = [];
+      for (let i = 0; i < 120; i++) {
+        stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 1.5 + 0.5,
+          a: Math.random()
+        });
+      }
+    }
+
+    function drawStars() {
+      ctx.fillStyle = '#0b0614'; // dark night background
+      ctx.fillRect(0, 0, W, H);
+      for (const s of stars) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+
+    addEventListener('resize', () => { resize(); makeStars(); });
+    resize();
+    makeStars();
+    drawStars();
+
+    // Moon color shift
+    const moon = document.getElementById('moon');
+    gsap.to(moon, {
+      background: "radial-gradient(circle at 30% 30%, #fff, #ffd6ff 70%, #caa7ff 100%)",
+      duration: 6,
+      yoyo: true,
+      repeat: -1,
+      ease: "sine.inOut"
+    });
+
+    // Lanterns
+    function spawnLantern() {
+      const l = document.createElement('div');
+      l.className = 'lantern';
+      l.style.left = Math.random() * (innerWidth - 40) + 'px';
+      l.style.top = innerHeight + 'px';
+      document.body.appendChild(l);
+      l.addEventListener('click', () => releaseLantern(l));
+      releaseLantern(l); // auto-release
+    }
+
+    function releaseLantern(l) {
+      gsap.to(l, {
+        y: -innerHeight - 100,
+        rotation: Math.random() * 60 - 30,
+        duration: 8 + Math.random() * 4,
+        ease: "sine.in",
+        onComplete: () => l.remove()
+      });
+    }
+
+    // Spawn a few immediately
+    for (let i = 0; i < 5; i++) {
+      setTimeout(spawnLantern, i * 800);
+    }
+    // Then keep spawning
+    setInterval(spawnLantern, 2000);
+  </script>
+</body>
+</html>

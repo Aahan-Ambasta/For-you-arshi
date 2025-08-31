@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Arshi’s Midnight Café — Entrance</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    :root{
+      --purple-1:#241034;
+      --purple-2:#4a2b76;
+      --purple-3:#8a5adf;
+      --coffee-1:#4b342a;
+      --coffee-2:#7a5c49;
+      --cream:#f3e6d8;
+      --ink:#0b0b0f;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;
+      color:#fff;
+      background: radial-gradient(1200px 600px at 50% 100%, var(--purple-3) 0%, var(--purple-2) 35%, var(--purple-1) 75%, var(--ink) 100%);
+      overflow:hidden;
+      min-height:100svh;
+      -webkit-tap-highlight-color: transparent;
+    }
+    canvas#stars{position:fixed;inset:0;z-index:0}
+    .steam{
+      position:fixed;bottom:-10vh;left:50%;width:90vw;max-width:480px;height:60vh;transform:translateX(-50%);
+      background: radial-gradient(40% 20% at 50% 100%, rgba(255,255,255,.15), transparent 60%);
+      filter: blur(18px);opacity:.5;z-index:0;pointer-events:none;
+    }
+    .pandas{position:fixed;inset:0;z-index:1;pointer-events:none}
+    .panda{
+      position:absolute;font-size:28px;opacity:.35;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));
+    }
+    header{
+      position:relative;z-index:2;text-align:center;padding:18vh 20px 2rem;
+    }
+    h1{margin:0 0 .5rem;font-size:clamp(28px,7vw,48px);letter-spacing:.5px}
+    .sub{color:#e6dbff;opacity:.9;font-size:clamp(14px,3.5vw,18px)}
+    .controls{
+      display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin:1.2rem auto 0;max-width:640px
+    }
+    .btn, .toggle, .slider{
+      background: rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+      color:#fff;border-radius:12px;padding:.8rem 1rem;font-size:16px;
+      backdrop-filter: blur(6px);
+    }
+    .btn{cursor:pointer}
+    .toggle{display:flex;align-items:center;gap:10px}
+    .toggle input{accent-color:#caa7ff;transform:scale(1.2)}
+    .slider{display:flex;align-items:center;gap:10px}
+    .slider input{width:140px;accent-color:#caa7ff}
+    .enter{
+      display:inline-block;margin-top:1.2rem;padding:.9rem 1.4rem;border-radius:14px;
+      background: linear-gradient(135deg, var(--purple-3), #caa7ff 60%);
+      color:#13111a;border:none;font-weight:700;box-shadow:0 10px 30px rgba(142,82,255,.35);
+      text-decoration:none
+    }
+    footer{
+      position:fixed;bottom:10px;width:100%;text-align:center;color:#c9b8ff;opacity:.8;z-index:2;font-size:13px;
+    }
+    /* Accessibility touch targets */
+    button,input, a{touch-action:manipulation}
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+  <div class="steam" id="steam"></div>
+  <div class="pandas" id="pandas"></div>
+
+  <header>
+    <h1>Arshi’s Midnight Café</h1>
+    <div class="sub">After midnight, the world gets quiet — and the magic gets louder.</div>
+
+    <div class="controls">
+      <label class="toggle">
+        <input type="checkbox" id="audioToggle">
+        <span>☕🔊 Brew the silence</span>
+      </label>
+      <label class="slider">
+        <span>🌙 Moonlight</span>
+        <input type="range" id="moonlight" min="0" max="100" value="60">
+      </label>
+    </div>
+
+    <a class="enter" href="cafe.html">Enter the café</a>
+  </header>
+
+  <footer>Purple skies. Coffee steam. Pandas drifting. Moonlight listening.</footer>
+
+  <audio id="ambient" loop preload="none">
+    <!-- Optional: place a local file named ambient.mp3 in the same folder -->
+    <source src="ambient.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // Starfield
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    let W, H, stars = [];
+    function resize(){
+      W = canvas.width = innerWidth;
+      H = canvas.height = innerHeight;
+    }
+    function makeStars(){
+      stars = [];
+      for(let i=0;i<140;i++){
+        stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+0.2,a:Math.random()*.8+.2});
+      }
+    }
+    function drawStars(){
+      ctx.clearRect(0,0,W,H);
+      for(const s of stars){
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(255,255,255,${s.a})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+    addEventListener('resize',()=>{resize();makeStars()});
+    resize(); makeStars(); drawStars();
+
+    // Floating pandas
+    const pandas = document.getElementById('pandas');
+    const pandaEmojis = ['🐼','🥐','☕','🌙','✨','🫘','🥛','⭐'];
+    for(let i=0;i<18;i++){
+      const p = document.createElement('div');
+      p.className='panda';
+      p.textContent = pandaEmojis[Math.floor(Math.random()*pandaEmojis.length)];
+      p.style.left = (Math.random()*100)+'vw';
+      p.style.top = (Math.random()*100)+'vh';
+      pandas.appendChild(p);
+      gsap.to(p,{y:-60 - Math.random()*120, duration:6+Math.random()*6, yoyo:true, repeat:-1, ease:"sine.inOut", delay:Math.random()*2, opacity:0.2+Math.random()*0.5});
+      gsap.to(p,{x:"+="+(Math.random()*80-40), duration:8+Math.random()*6, yoyo:true, repeat:-1, ease:"sine.inOut"});
+      gsap.from(p,{opacity:0, duration:1.2, ease:"power2.out", delay:Math.random()});
+    }
+
+    // Steam pulse
+    gsap.to("#steam",{opacity:0.25, duration:3, yoyo:true, repeat:-1, ease:"sine.inOut"});
+
+    // Audio toggle
+    const audio = document.getElementById('ambient');
+    const audioToggle = document.getElementById('audioToggle');
+    audioToggle.addEventListener('change', async (e)=>{
+      try{
+        if(e.target.checked){ await audio.play(); }
+        else { audio.pause(); }
+      }catch(err){ /* silently ignore autoplay blocks */ }
+    });
+
+    // Moonlight intensity modifies background radial gradient focus
+    const moon = document.getElementById('moonlight');
+    moon.addEventListener('input', e=>{
+      const v = +e.target.value; // 0..100
+      const radius = 800 + v*6;
+      document.body.style.background = `radial-gradient(${radius}px ${radius/2}px at 50% 100%, var(--purple-3) 0%, var(--purple-2) 35%, var(--purple-1) 75%, var(--ink) 100%)`;
+    });
+
+    // Intro animation
+    gsap.from("h1",{y:20,opacity:0,duration:1.2,ease:"power3.out"});
+    gsap.from(".sub",{y:18,opacity:0,duration:1,delay:.2,ease:"power3.out"});
+    gsap.from(".controls",{y:16,opacity:0,duration:1,delay:.35,ease:"power3.out"});
+    gsap.from(".enter",{y:14,opacity:0,duration:1,delay:.5,ease:"power3.out"});
+  </script>
+</body>
+</html>

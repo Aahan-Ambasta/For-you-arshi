@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Arshi’s Midnight Café — Inside</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    :root{
+      --purple-1:#1b0f29; --purple-2:#3f2465; --purple-3:#7f56d9;
+      --coffee-1:#3c2a22; --coffee-2:#6b4f3a; --coffee-foam:#e7d9c7;
+      --ink:#0b0b0f; --glass: rgba(255,255,255,.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;color:#fff;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      background: linear-gradient(160deg, var(--purple-2) 0%, var(--purple-1) 55%, #0e0a14 100%);
+      min-height:100svh; -webkit-tap-highlight-color: transparent;
+    }
+    header{
+      padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+      position:sticky; top:0; z-index:5; background: linear-gradient(180deg, rgba(18,12,28,.9), rgba(18,12,28,.6));
+      backdrop-filter: blur(8px); border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .brand{font-weight:800;letter-spacing:.3px}
+    .nav a{
+      color:#fff;text-decoration:none;background:var(--glass);border:1px solid rgba(255,255,255,.12);
+      padding:.6rem .9rem;border-radius:12px;margin-left:8px;display:inline-block
+    }
+    main{padding:18px;max-width:1100px;margin:0 auto;display:grid;gap:16px}
+    section{
+      background: var(--glass); border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:14px;
+      backdrop-filter: blur(8px);
+    }
+    h2{margin:4px 6px 10px;font-size:20px}
+    .grid{display:grid;gap:12px}
+    @media(min-width:800px){
+      .grid.cols-2{grid-template-columns:1fr 1fr}
+      .grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+    }
+
+    /* Menu Cards */
+    .cards{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+    @media(min-width:720px){ .cards{grid-template-columns:repeat(4,1fr)} }
+    .card{
+      background: linear-gradient(160deg, rgba(127,86,217,.25), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:14px; min-height:110px;
+      display:flex;flex-direction:column;justify-content:center;align-items:flex-start; gap:6px;
+      box-shadow:0 8px 30px rgba(127,86,217,.18);
+    }
+    .card .title{font-weight:700}
+    .card .desc{font-size:13px;opacity:.9}
+    .card .tag{font-size:22px}
+
+    /* Coffee Customizer */
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .ingredients, .dropzone{
+      flex:1 1 260px; min-height:180px; border-radius:14px; padding:10px;
+      background:rgba(255,255,255,.06); border:1px dashed rgba(255,255,255,.22);
+      display:flex; gap:10px; flex-wrap:wrap; align-content:flex-start;
+    }
+    .chip{
+      user-select:none; -webkit-user-drag: element;
+      background: #2f1f47; border:1px solid rgba(255,255,255,.18); color:#e7dbff;
+      padding:.55rem .75rem; border-radius:999px; font-size:14px; display:flex; align-items:center; gap:8px;
+    }
+    .cupWrap{flex:1 1 240px; display:flex; align-items:center; justify-content:center; position:relative}
+    .cup{
+      width:160px; height:180px; border-radius:0 0 16px 16px; position:relative; overflow:hidden;
+      background: linear-gradient(180deg, var(--coffee-2), var(--coffee-1));
+      box-shadow: inset 0 8px 16px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.4);
+      border:2px solid rgba(255,255,255,.15)
+    }
+    .foam{
+      position:absolute;top:0;left:0;right:0;height:40px;background: radial-gradient(120px 40px at 50% 0%, var(--coffee-foam), #d8c8b4 70%, transparent 100%);
+      border-bottom:1px solid rgba(0,0,0,.2)
+    }
+    .cupGlow{position:absolute;inset:-12px;border-radius:22px;pointer-events:none;box-shadow:0 0 60px rgba(127,86,217,.32)}
+    .result{margin-top:10px;font-weight:700;color:#e9dcff;text-align:center}
+
+    /* Panda Clock */
+    .clock{
+      width:220px;height:220px;margin:auto;position:relative;border-radius:50%;
+      background: radial-gradient(120px 120px at 50% 45%, rgba(255,255,255,.08), rgba(0,0,0,.3));
+      border:1px solid rgba(255,255,255,.15);
+    }
+    .mark{position:absolute;transform:translate(-50%,-50%);opacity:.85}
+    .hand{position:absolute;left:50%;top:50%;transform-origin:50% 90%;transform: translate(-50%,-90%) rotate(0deg);border-radius:8px}
+    .h{width:6px;height:60px;background:#fff}
+    .m{width:4px;height:85px;background:#caa7ff}
+    .s{width:2px;height:95px;background:#ffcf6e}
+
+    /* Moon Phase Slider */
+    .phase{display:flex;align-items:center;gap:12px}
+    .phase input{width:100%;accent-color:#caa7ff}
+
+    /* Panda Radio */
+    .radio{display:flex;gap:10px;flex-wrap:wrap}
+    .radio button{
+      background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); color:#fff; border-radius:10px; padding:.55rem .9rem
+    }
+
+    /* Memory Capsule */
+    .memRow{display:flex;gap:12px;flex-wrap:wrap}
+    textarea{
+      flex:1 1 260px; min-height:100px; border-radius:12px; border:1px solid rgba(255,255,255,.15);
+      background:rgba(255,255,255,.06); color:#fff; padding:10px; resize:vertical
+    }
+    .saveBtn{background:#7f56d9;border:none;color:#130b22;padding:.7rem 1rem;border-radius:12px;font-weight:800}
+    .orbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .orb{
+      width:44px;height:44px;border-radius:50%;background: radial-gradient(circle at 30% 30%, #ffe8ff, #9c6cff 70%, rgba(0,0,0,.4));
+      border:1px solid rgba(255,255,255,.22); box-shadow:0 8px 22px rgba(127,86,217,.38);
+      display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer
+    }
+
+    /* Modal */
+    .modal{
+      position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:10;
+    }
+    .modal .box{
+      width:min(92vw,520px);background:linear-gradient(180deg, rgba(127,86,217,.28), rgba(0,0,0,.45));
+      border:1px solid rgba(255,255,255,.16); border-radius:16px; padding:16px; backdrop-filter: blur(10px)
+    }
+    .close{float:right;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:.4rem .6rem}
+    .hint{font-size:12px;color:#d8cfff;opacity:.85}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Arshi’s Midnight Café</div>
+    <nav class="nav">
+      <a href="index.html">Entrance</a>
+      <a href="rooftop.html">Rooftop</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Menu -->
+    <section>
+      <h2>Tonight’s menu</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="tag">🌙</div>
+          <div class="title">Moonlight Brew</div>
+          <div class="desc">A sip of quiet — radiates a soft glow.</div>
+        </div>
+        <div class="card">
+          <div class="tag">🐼</div>
+          <div class="title">Panda Biscotti</div>
+          <div class="desc">Crisp, cozy, and a little playful.</div>
+        </div>
+        <div class="card">
+          <div class="tag">💜</div>
+          <div class="title">Purple Velvet</div>
+          <div class="desc">Silky gradients and sparkles.</div>
+        </div>
+        <div class="card">
+          <div class="tag">🎧</div>
+          <div class="title">Quiet Joy</div>
+          <div class="desc">Lo-fi hush with café echoes.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Coffee Customizer -->
+    <section>
+      <h2>Build your midnight brew</h2>
+      <div class="row">
+        <div class="ingredients" id="ingredients" aria-label="Ingredients draggable area">
+          <div class="chip" draggable="true" data-key="moonmilk">🌙 Moonmilk</div>
+          <div class="chip" draggable="true" data-key="stardust">✨ Stardust Syrup</div>
+          <div class="chip" draggable="true" data-key="pandabeans">🐼 Panda Beans</div>
+          <div class="chip" draggable="true" data-key="velvetfoam">💜 Velvet Foam</div>
+          <div class="chip" draggable="true" data-key="nightcocoa">🍫 Night Cocoa</div>
+        </div>
+        <div class="dropzone" id="dropzone" aria-label="Drop zone">
+          <div class="cupWrap">
+            <div class="cup" id="cup">
+              <div class="foam"></div>
+            </div>
+            <div class="cupGlow"></div>
+          </div>
+          <div class="result" id="brewName">Pick any 2–3 ingredients you like.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panda Clock + Moon Phase -->
+    <section class="grid cols-2">
+      <div>
+        <h2>Panda clock</h2>
+        <div class="clock" id="clock">
+          <div class="mark" style="left:50%;top:10%">🐼</div>
+          <div class="mark" style="left:86%;top:26%">🐼</div>
+          <div class="mark" style="left:90%;top:55%">🐼</div>
+          <div class="mark" style="left:75%;top:82%">🐼</div>
+          <div class="mark" style="left:50%;top:92%">🐼</div>
+          <div class="mark" style="left:25%;top:82%">🐼</div>
+          <div class="mark" style="left:10%;top:55%">🐼</div>
+          <div class="mark" style="left:14%;top:26%">🐼</div>
+          <div class="hand h" id="h"></div>
+          <div class="hand m" id="m"></div>
+          <div class="hand s" id="s"></div>
+        </div>
+        <div class="hint">Easter egg: if the time reads 3:33, a secret poem appears.</div>
+      </div>
+      <div>
+        <h2>Moon phase</h2>
+        <div class="phase">
+          <span>🌑</span><input type="range" id="phase" min="0" max="100" value="60"><span>🌕</span>
+        </div>
+        <div class="hint">Slide to change the café’s mood.</div>
+      </div>
+    </section>
+
+    <!-- Panda Radio -->
+    <section>
+      <h2>Panda radio</h2>
+      <div class="radio">
+        <button data-track="lofi">Quiet Joy</button>
+        <button data-track="purple">Purple Drift</button>
+        <button data-track="jazz">Café Echoes</button>
+        <button id="stopAudio">Stop</button>
+      </div>
+      <audio id="player" preload="none"></audio>
+    </section>
+
+    <!-- Memory Capsule -->
+    <section>
+      <h2>Midnight memory capsule</h2>
+      <div class="memRow">
+        <textarea id="note" placeholder="Write a quiet thought to future you..."></textarea>
+        <button class="saveBtn" id="saveNote">Save</button>
+      </div>
+      <div class="orbs" id="orbs"></div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="box">
+      <button class="close" id="closeModal">Close</button>
+      <h3>Secret Panda Poem</h3>
+      <p>After midnight, the loud things sleep.</p>
+      <p>Steam curls like thoughts you can finally hear.</p>
+      <p>Pandas blink. The moon listens. And that’s enough.</p>
+    </div>
+  </div>
+
+  <script>
+    // Scene entrance animation
+    gsap.from("section",{y:20,opacity:0,stagger:.08,duration:.8,ease:"power3.out"});
+
+    // Menu interactions
+    document.querySelectorAll(".card").forEach((card,i)=>{
+      card.addEventListener('click', ()=>{
+        gsap.fromTo(card,{scale:1},{scale:1.04, yoyo:true, repeat:1, duration:.18, ease:"power2.out"});
+        if(i===0){ // Moonlight Brew
+          gsap.to(document.body,{duration:1, background:"linear-gradient(160deg, #6b4f9e 0%, #2b1945 55%, #0e0a14 100%)", yoyo:true, repeat:1});
+        }
+        if(i===1){ // Panda Biscotti
+          const burst = document.createElement('div');
+          burst.textContent='🐼';
+          burst.style.position='fixed'; burst.style.left='50%'; burst.style.top='50%'; burst.style.fontSize='40px'; burst.style.zIndex=9;
+          document.body.appendChild(burst);
+          gsap.fromTo(burst,{scale:.4, opacity:0},{scale:2, opacity:1, duration:.5, ease:"back.out(2)", onComplete:()=>gsap.to(burst,{y:-120, opacity:0, duration:.6, onComplete:()=>burst.remove()})});
+        }
+        if(i===2){ // Purple Velvet sparkles
+          for(let k=0;k<14;k++){
+            const dot=document.createElement('div');
+            dot.style.position='fixed'; dot.style.width='8px'; dot.style.height='8px'; dot.style.borderRadius='50%';
+            dot.style.background='radial-gradient(circle, #ffd6ff, #a178ff)'; dot.style.left= (card.getBoundingClientRect().left+card.offsetWidth/2)+'px';
+            dot.style.top = (card.getBoundingClientRect().top+card.offsetHeight/2)+'px'; dot.style.zIndex=8;
+            document.body.appendChild(dot);
+            gsap.to(dot,{x:(Math.random()*2-1)*140,y:(Math.random()*2-1)*120, opacity:0, duration:.9, ease:"power2.out", onComplete:()=>dot.remove()});
+          }
+        }
+        if(i===3){ // Quiet Joy open radio tip
+          gsap.to(window,{duration:.5, scrollTo: {y: document.querySelector(".radio").offsetTop - 70}});
+        }
+      });
+    });
+
+    // Coffee Customizer (HTML5 drag/drop)
+    const dropzone = document.getElementById('dropzone');
+    const cup = document.getElementById('cup');
+    const brewName = document.getElementById('brewName');
+    const picked = new Set();
+
+    document.querySelectorAll('.chip').forEach(chip=>{
+      chip.addEventListener('dragstart', ev=>{
+        ev.dataTransfer.setData('text/plain', chip.dataset.key);
+        gsap.to(chip,{scale:1.05,duration:.15});
+      });
+      chip.addEventListener('dragend', ()=> gsap.to(chip,{scale:1,duration:.15}));
+    });
+
+    ;['dragover','dragenter'].forEach(evt=> dropzone.addEventListener(evt,(e)=>{ e.preventDefault(); dropzone.style.borderColor='#caa7ff'; }));
+    ;['dragleave','drop'].forEach(evt=> dropzone.addEventListener(evt,(e)=>{ dropzone.style.borderColor='rgba(255,255,255,.22)'; }));
+
+    dropzone.addEventListener('drop', e=>{
+      e.preventDefault();
+      const key = e.dataTransfer.getData('text/plain');
+      if(!key) return;
+      picked.add(key);
+      brewName.textContent = generateBrewName([...picked]);
+      gsap.fromTo('.foam',{y:-6},{y:0,duration:.6,ease:"elastic.out(1,0.5)"});
+      gsap.to(cup,{boxShadow:"0 0 28px rgba(127,86,217,.55) inset",duration:.6,yoyo:true,repeat:1});
+      swirl();
+    });
+
+    function generateBrewName(keys){
+      const map = {
+        moonmilk:'Moonmilk', stardust:'Stardust', pandabeans:'Panda', velvetfoam:'Velvet', nightcocoa:'Cocoa'
+      };
+      const simple = keys.slice(0,3).map(k=>map[k]);
+      if(simple.length===0) return "Pick any 2–3 ingredients you like.";
+      if(simple.length===1) return simple[0]+" Solo";
+      if(simple.length===2) return simple[0]+" "+simple[1];
+      return simple[0]+" "+simple[1]+" "+simple[2];
+    }
+    function swirl(){
+      const ring = document.createElement('div');
+      ring.style.position='absolute'; ring.style.left='50%'; ring.style.top='30px'; ring.style.width='80px'; ring.style.height='80px';
+      ring.style.transform='translate(-50%,0)'; ring.style.borderRadius='50%';
+      ring.style.border='2px solid rgba(255,255,255,.6)'; ring.style.opacity=.8; cup.appendChild(ring);
+      gsap.to(ring,{scale:2.2, opacity:0, duration:1.2, ease:"power2.out", onComplete:()=>ring.remove()});
+    }
+
+    // Panda Clock
+    const h = document.getElementById('h'), m = document.getElementById('m'), s = document.getElementById('s');
+    function tick(){
+      const now = new Date();
+      const hh = now.getHours()%12, mm = now.getMinutes(), ss = now.getSeconds();
+      const hdeg = (hh+mm/60)*30, mdeg = mm*6, sdeg = ss*6;
+      h.style.transform = `translate(-50%,-90%) rotate(${hdeg}deg)`;
+      m.style.transform = `translate(-50%,-90%) rotate(${mdeg}deg)`;
+      s.style.transform = `translate(-50%,-90%) rotate(${sdeg}deg)`;
+      if(now.getHours()%12===3 && now.getMinutes()===33 && now.getSeconds()<2){
+        openModal();
+      }
+    }
+    setInterval(tick,1000); tick();
+
+    // Moon Phase slider adjusts background + subtle tint
+    const phase = document.getElementById('phase');
+    phase.addEventListener('input', e=>{
+      const v = +e.target.value; // 0..100
+      const p1 = `rgb(${20+v/2}, ${14+v*.3}, ${40+v})`;
+      const p2 = `rgb(${60+v/2}, ${35+v*.4}, ${120+v})`;
+      document.body.style.background = `linear-gradient(160deg, ${p2} 0%, ${p1} 55%, #0e0a14 100%)`;
+      gsap.to(document.body,{duration:.4, ease:"power2.out"}); 
+    });
+
+    // Panda Radio
+    const player = document.getElementById('player');
+    document.querySelectorAll('.radio button[data-track]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const t = btn.dataset.track;
+        player.src = (t==='lofi'?'lofi.mp3':t==='purple'?'purple.mp3':'jazz.mp3');
+        try{ await player.play(); }catch(e){}
+        gsap.fromTo(btn,{scale:1},{scale:1.05, yoyo:true, repeat:1, duration:.15});
+      });
+    });
+    document.getElementById('stopAudio').addEventListener('click', ()=>player.pause());
+
+    // Memory Capsule
+    const note = document.getElementById('note'), saveBtn = document.getElementById('saveNote'), orbs = document.getElementById('orbs');
+    const KEY='midnight-orbs';
+    function loadOrbs(){
+      orbs.innerHTML='';
+      const arr = JSON.parse(localStorage.getItem(KEY)||'[]');
+      arr.forEach((t,i)=>{
+        const o=document.createElement('div');o.className='orb';o.textContent='✦';o.title='Tap to read';
+        o.addEventListener('click', ()=> showModalText(t));
+        orbs.appendChild(o);
+        gsap.from(o,{scale:.6,opacity:0,duration:.3,delay:.03*i});
+      });
+    }
+    function saveOrb(){
+      const txt = (note.value||'').trim();
+      if(!txt) return;
+      const arr = JSON.parse(localStorage.getItem(KEY)||'[]');
+      arr.unshift(txt); if(arr.length>24) arr.pop();
+      localStorage.setItem(KEY, JSON.stringify(arr));
+      note.value='';
+      loadOrbs();
+    }
+    saveBtn.addEventListener('click', saveOrb);
+    loadOrbs();
+
+    // Modal
+    const modal = document.getElementById('modal');
+    const closeModalBtn = document.getElementById('closeModal');
+    function openModal(){ modal.style.display='flex'; gsap.from('.modal .box',{y:20,opacity:0,duration:.35,ease:"power2.out"}); }
+    function closeModal(){ gsap.to('.modal .box',{y:10,opacity:0,duration:.2,onComplete:()=> modal.style.display='none'}); }
+    function showModalText(t){
+      modal.style.display='flex';
+      const box = modal.querySelector('.box');
+      box.querySelector      ('p').textContent = t;
+      gsap.from('.modal .box',{y:20,opacity:0,duration:.35,ease:"power2.out"});
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(); });
+  </script>
+</body>
+</html>
